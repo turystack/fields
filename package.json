@@ -1,0 +1,80 @@
+{
+	"license": "MIT",
+	"name": "@turystack/fields",
+	"description": "Zod schemas for entity fields — request bodies and forms.",
+	"private": false,
+	"version": "1.0.0",
+	"type": "module",
+	"packageManager": "pnpm@10.12.3",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./br": {
+			"types": "./dist/br.d.ts",
+			"import": "./dist/br.js",
+			"default": "./dist/br.js"
+		},
+		"./id": {
+			"types": "./dist/id.d.ts",
+			"import": "./dist/id.js",
+			"default": "./dist/id.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:cov": "vitest run --coverage",
+		"lint": "biome lint ./src",
+		"format": "biome format --write ./src",
+		"check": "biome check ./src",
+		"check:fix": "biome check --write ./src",
+		"prepack": "pnpm run build"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/turystack/fields.git"
+	},
+	"dependencies": {
+		"@turystack/units": "^1.0.0"
+	},
+	"peerDependencies": {
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.4",
+		"@vitest/coverage-v8": "^4.1.10",
+		"reflect-metadata": "^0.2.2",
+		"tsc-alias": "^1.9.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.1.5",
+		"vitest": "^4.1.10",
+		"zod": "^4.4.3"
+	},
+	"turystack": {
+		"catalog": {
+			"level": "always",
+			"area": "API and data",
+			"purpose": "The rules of a field, the same in the API and in the form: text, money, phone, date",
+			"useWhen": "Every field a person fills in",
+			"instead": "What the API answers, and data no person types",
+			"requires": "Nothing"
+		}
+	}
+}
