@@ -314,6 +314,54 @@ export const DateTimeSchema = (options?: DateTimeOptions) => {
 		})
 }
 
+export type PlannedDateTimeOptions = ClockOptions & {
+	/** How many years ahead of now an instant may be. Default `5`. */
+	yearsAhead?: number
+}
+
+/**
+ * Day and time someone plans: a booking, a delivery, an expected return. It
+ * refuses, as `out_of_range`, an instant further ahead than `yearsAhead` and
+ * one before 1970, which are typing mistakes (`20226`, `0026`) that a column or
+ * a window computed from it may not hold.
+ *
+ * A recent past passes: whether it is still in time is the domain's rule, with
+ * the domain's own code. The bound moves with the clock, so it is absent from
+ * the JSON Schema.
+ *
+ * @example
+ * PlannedDateTimeSchema().safeParse('20226-01-01T10:00:00Z')
+ * PlannedDateTimeSchema({ yearsAhead: 1 }).parse('2026-03-01T10:00:00-03:00')
+ */
+export const PlannedDateTimeSchema = ({
+	now,
+	yearsAhead = 5,
+}: PlannedDateTimeOptions = {}) => {
+	const base = DateTimeSchema({
+		now,
+	})
+
+	return base
+		.superRefine((instant, context) => {
+			const horizon = now?.() ?? new Date()
+			const max = new Date(horizon)
+
+			max.setUTCFullYear(max.getUTCFullYear() + yearsAhead)
+
+			const isWithin =
+				instant.getTime() >= 0 && instant.getTime() <= max.getTime()
+
+			if (!isWithin) {
+				context.addIssue(
+					issue('out_of_range', instant, {
+						max: max.toISOString(),
+					}),
+				)
+			}
+		})
+		.meta(base.meta() ?? {})
+}
+
 export type TimeOptions = {
 	/** Require seconds. Default `false`. */
 	seconds?: boolean

@@ -93,7 +93,7 @@ schema here exists because that gap cost someone a bug.
 | Person | `PersonNameSchema` `EmailSchema`, and `toPersonName` for a name nobody validated (a sign-in provider, an import) |
 | Credential | `PasswordSchema` `OtpCodeSchema` |
 | Number | `NumberSchema` `IntSchema` `QuantitySchema` `PercentageSchema` `MoneySchema` `DecimalSchema` |
-| Date | `DateOnlySchema` `BirthDateSchema` `DateTimeSchema` `TimeSchema` |
+| Date | `DateOnlySchema` `BirthDateSchema` `DateTimeSchema` `PlannedDateTimeSchema` `TimeSchema` |
 | Boolean | `BooleanInputSchema` `CheckboxSchema` `MustAcceptSchema` `TriStateSchema` |
 | File | `FileSchema` `ImageSchema` `UrlSchema` |
 | Geo | `CoordinateSchema` |
@@ -101,6 +101,7 @@ schema here exists because that gap cost someone a bug.
 | Id | `PrefixedIdSchema` — a table's id, `<prefix>_<24 base62>` · `@turystack/fields/id`: `generateId` `isId` `idPrefixOf` `idTimestamp` `idPattern` (no Zod) |
 | Action | `ActionImpactSchema` — the response of `GET /{resources}/{id}/impact?action=<verb>` · `VerdictSchema` `CanSchema` — the `can` an item read publishes per action · `RequiredActionsSchema` `RequiredActionSchema` — steps that block the product until resolved, each a named model · `NextActionSchema` (`RedirectNextActionSchema` `ExternalLinkNextActionSchema` `ChallengeNextActionSchema` `NextActionVariantSchema`) — the steps a route can reach, each a named model · `CodeDispatchSchema` — a one-time code was sent · `AsyncOperationSchema` — the body of a `202` · `WarningsSchema` `WarningSchema` — caveats of a success |
 | Counts | `CountsResponseSchema` — the response of `GET /{resources}/counts?by=<field>`, every value of the field a key; keys summing past `total` are refused unless `{ overlapping: true }` says the slices cross |
+| Availability | `AvailabilityQuerySchema` `AvailabilityResponseSchema` `availabilityOf` `refusalOf` — the read a form asks while a unique field is typed, `GET /{resources}/availability?field=<field>&value=<value>` |
 | Cross-field | `RequiredIfRefine` `AtLeastOneOfRefine` `MutuallyExclusiveRefine` `MatchFieldRefine` `DateOrderRefine` `SumEqualsRefine` |
 | Brazil (`/br`) | `CpfSchema` `CnpjSchema` `CpfOrCnpjSchema` `CepSchema` `PhoneSchema` `PisSchema` `CnsSchema` `VoterIdSchema` `RenavamSchema` `PlateSchema` |
 
@@ -115,6 +116,12 @@ Each export documents the specific failure it prevents. A few examples:
   an accepted point never makes `distanceKm` or `boundingBox` throw.
 - `DateOnlySchema` keeps a calendar date as `YYYY-MM-DD`, which is what stops a
   birth date from shifting a day when it crosses a time zone.
+- `PlannedDateTimeSchema` refuses an instant more than five years ahead
+  (`yearsAhead` changes it), so a mistyped year stops at the form instead of
+  overflowing a column. A recent past passes: the domain judges it.
+- `availabilityOf` answers a value in use with the code and the message of the
+  exception the write would throw, so the form shows one sentence whichever
+  comes first.
 - `UrlSchema` pins the protocol and can refuse private hosts, so a stored value
   cannot become `javascript:` in a link or an SSRF target in a server fetch.
 - `ActionImpactSchema` caps each kind's sample at 20 and refuses a `count`

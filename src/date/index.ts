@@ -12,11 +12,13 @@ export type {
 	ClockOptions,
 	DateOnlyOptions,
 	DateTimeOptions,
+	PlannedDateTimeOptions,
 	TimeOptions,
 } from './date.js'
 export {
 	BirthDateSchema,
 	DateOnlySchema,
 	DateTimeSchema,
+	PlannedDateTimeSchema,
 	TimeSchema,
 } from './date.js'

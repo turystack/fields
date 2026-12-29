@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type z from 'zod'
+import z from 'zod'
 
 import {
 	BirthDateSchema,
 	DateOnlySchema,
 	DateTimeSchema,
+	PlannedDateTimeSchema,
 	TimeSchema,
 } from './date.js'
 
@@ -243,5 +244,78 @@ describe('TimeSchema', () => {
 				seconds: true,
 			}).parse('09:30:15'),
 		).toBe('09:30:15')
+	})
+})
+
+describe('PlannedDateTimeSchema', () => {
+	const schema = PlannedDateTimeSchema({
+		now: clock('2026-08-18T12:00:00Z'),
+	})
+
+	it.each([
+		[
+			'tomorrow',
+			'2026-08-19T12:00:00Z',
+		],
+		[
+			'the last instant of the horizon',
+			'2031-08-18T12:00:00Z',
+		],
+		[
+			'a recent past, which the domain judges',
+			'2026-08-17T12:00:00Z',
+		],
+	])('should accept %s', (_case, value) => {
+		expect(schema.parse(value)).toEqual(new Date(value))
+	})
+
+	it.each([
+		[
+			'an instant past the horizon',
+			'2031-08-18T12:00:01Z',
+		],
+		[
+			'an instant before 1970',
+			'1969-12-31T23:59:59Z',
+		],
+	])('should refuse %s as out_of_range', (_case, value) => {
+		expect(codeOf(schema.safeParse(value))).toBe('out_of_range')
+	})
+
+	it('should keep the refusals of an instant', () => {
+		expect(codeOf(schema.safeParse('2026-08-19T12:00:00'))).toBe(
+			'missing_timezone',
+		)
+		expect(codeOf(schema.safeParse('nope'))).toBe('missing_timezone')
+		expect(codeOf(schema.safeParse(undefined))).toBe('required')
+	})
+
+	it('should move the horizon with yearsAhead', () => {
+		const short = PlannedDateTimeSchema({
+			now: clock('2026-08-18T12:00:00Z'),
+			yearsAhead: 1,
+		})
+
+		expect(codeOf(short.safeParse('2027-08-19T12:00:00Z'))).toBe('out_of_range')
+	})
+
+	it('should not move the date its clock returned', () => {
+		const now = new Date('2026-08-18T12:00:00Z')
+
+		PlannedDateTimeSchema({
+			now: () => now,
+		}).parse('2026-08-19T12:00:00Z')
+
+		expect(now.toISOString()).toBe('2026-08-18T12:00:00.000Z')
+	})
+
+	it('should publish what an instant publishes', () => {
+		const io = {
+			io: 'input',
+		} as const
+
+		expect(z.toJSONSchema(PlannedDateTimeSchema(), io)).toEqual(
+			z.toJSONSchema(DateTimeSchema(), io),
+		)
 	})
 })
